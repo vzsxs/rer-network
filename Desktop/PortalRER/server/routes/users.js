@@ -74,6 +74,93 @@ router.get("/", async (req, res) => {
 
 
 /* ==========================
+   GET /api/users/online
+   Usuarios activos en los últimos 5 minutos
+   (debe ir ANTES de /:id)
+========================== */
+
+router.get("/online", async (req, res) => {
+
+    try {
+
+        const desde = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+
+        const { data, error } = await supabase
+            .from("users")
+            .select("id, nombre, rol, avatar_url")
+            .gt("last_seen", desde)
+            .order("nombre");
+
+        // Si todavía no existe la columna last_seen, devolvemos listas vacías
+        // en vez de romper la página.
+
+        if (error) {
+            return res.json({ staff: [], miembros: [] });
+        }
+
+        const lista = data || [];
+
+        res.json({
+            staff: lista.filter(u => u.rol && u.rol.toLowerCase() === "admin"),
+            miembros: lista
+        });
+
+    } catch (error) {
+
+        res.json({ staff: [], miembros: [] });
+
+    }
+
+});
+
+
+/* ==========================
+   GET /api/users/stats
+   Números para el cuadro "Estadísticas del foro"
+   (debe ir ANTES de /:id)
+========================== */
+
+router.get("/stats", async (req, res) => {
+
+    try {
+
+        const { count: mensajes } = await supabase
+            .from("chat_messages")
+            .select("id", { count: "exact", head: true });
+
+        const { count: miembros } = await supabase
+            .from("users")
+            .select("id", { count: "exact", head: true });
+
+        const { count: noticias } = await supabase
+            .from("news")
+            .select("id", { count: "exact", head: true });
+
+        // Último miembro: consulta aparte, por si la tabla users no tiene created_at
+
+        const { data: ultimo } = await supabase
+            .from("users")
+            .select("id, nombre")
+            .order("created_at", { ascending: false })
+            .limit(1);
+
+        res.json({
+            mensajes: mensajes || 0,
+            miembros: miembros || 0,
+            noticias: noticias || 0,
+            ultimoMiembro: ultimo && ultimo[0] ? ultimo[0] : null
+        });
+
+    } catch (error) {
+
+        res.status(500).json({ error: error.message });
+
+    }
+
+});
+
+
+/* ==========================
    GET /api/users/:id
    Ver el perfil PÚBLICO de cualquier usuario
 ========================== */
@@ -113,11 +200,40 @@ router.get("/:id", async (req, res) => {
             .eq("user_id", id)
             .maybeSingle();
 
+        // Cantidad de mensajes que ha escrito en el chat (si falla, queda en 0)
+
+        const { count: totalMensajes } = await supabase
+            .from("chat_messages")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", id);
+
+        // Sus últimos mensajes (si falla, lista vacía)
+
+        const { data: ultimosMensajes } = await supabase
+            .from("chat_messages")
+            .select("mensaje, created_at")
+            .eq("user_id", id)
+            .order("created_at", { ascending: false })
+            .limit(10);
+
+        // Fecha de ingreso: consulta aparte, por si la columna created_at no existe en users.
+        // Si da error, simplemente no se muestra.
+
+        const { data: fechaData } = await supabase
+            .from("users")
+            .select("created_at")
+            .eq("id", id)
+            .maybeSingle();
+
         res.json({
             ...usuario,
             grupo: membership && membership.groups ? membership.groups.nombre : null,
+            grupoSlug: membership && membership.groups ? membership.groups.slug : null,
             grupoIcono: membership && membership.groups ? membership.groups.icono : null,
-            rango: membership ? membership.rango : null
+            rango: membership ? membership.rango : null,
+            totalMensajes: totalMensajes || 0,
+            ultimosMensajes: ultimosMensajes || [],
+            miembroDesde: fechaData ? fechaData.created_at : null
         });
 
     } catch (error) {
