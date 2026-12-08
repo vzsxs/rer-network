@@ -19,6 +19,7 @@ const usersRoutes = require("./routes/users");
 const chatRoutes = require("./routes/chat");
 const newsRoutes = require("./routes/news");
 const { registrarVisita } = require("./utils/visitLogger");
+const { registrarPresencia } = require("./utils/presence");
 
 const app = express();
 
@@ -90,6 +91,9 @@ app.get("/test-db", async (req, res) => {
 /* ===========================
    API ROUTES
 =========================== */
+
+// Marca "en línea" a quien haga peticiones con sesión iniciada
+app.use("/api", registrarPresencia);
 
 app.use(
     "/api/auth",
