@@ -1,131 +1,91 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Grupo - Portal RER</title>
-
-<link rel="icon" href="/favicon.ico">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
-
-<link rel="stylesheet" href="css/group.css">
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grupo - Portal RER</title>
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" href="css/group.css">
+    <link rel="stylesheet" href="css/portal-nav.css">
 </head>
-
 <body>
-
-<header class="navbar">
-    <div class="logo">Portal RER</div>
-    <nav>
+<header class="navbar portal-nav">
+    <nav aria-label="Navegación principal">
         <a href="dashboard.html">Inicio</a>
         <a href="foro.html">Foro</a>
         <a href="foro.html?tab=miembros">Miembros</a>
-        <a href="groups.html" class="active">Grupos</a>
-        <a href="perfil.html">Perfil</a>
+        <details class="portal-menu selected">
+            <summary>Grupos</summary>
+            <div class="portal-popover"><a href="groups.html">Explorar grupos</a></div>
+        </details>
+        <a href="noticias.html">Noticias</a>
+        <a href="foro.html?vista=juego">Juego</a>
+        <a href="foro.html?vista=info">Información</a>
+        <a href="admin.html" id="adminLink" style="display:none">Solicitudes</a>
     </nav>
+    <div class="portal-nav-actions">
+        <details class="portal-menu portal-account">
+            <summary><span class="portal-avatar" id="portalAvatar">?</span><span id="portalNombre">Invitado</span></summary>
+            <div class="portal-popover">
+                <a href="perfil.html">Mi perfil</a>
+                <button type="button" id="portalLogout">Cerrar sesión</button>
+            </div>
+        </details>
+        <a class="portal-search" href="foro.html?buscar=1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> Buscar
+        </a>
+    </div>
 </header>
 
-<div class="breadcrumb">
-    <strong>Inicio</strong> › <a href="groups.html">Grupos</a> › <strong id="breadcrumbGrupo">Cargando...</strong>
-</div>
-
-<div class="layout">
-
-    <!-- SIDEBAR: OTRAS ORGANIZACIONES -->
-    <div>
+<main class="layout group-layout">
+    <aside class="group-sidebar">
+        <div class="group-emblem"><img id="iconoGrupo" alt=""></div>
         <div class="sidebar-box">
-            <div class="sidebar-box-header">Organizaciones</div>
-            <div class="sidebar-box-body" id="listaGrupos">
-                <p style="padding:14px;font-size:12px;color:#7a7d84;">Cargando...</p>
-            </div>
+            <div class="sidebar-box-header" id="nombreLateral">Grupo</div>
+            <div class="group-meta" id="metaGrupo"></div>
+            <nav class="group-navigation" aria-label="Secciones del grupo">
+                <button class="tab activo" type="button" onclick="mostrarTab('anuncios', this)">Noticias</button>
+                <button class="tab" type="button" onclick="mostrarTab('info', this)">Información</button>
+                <button class="tab" type="button" onclick="mostrarTab('miembros', this)">Miembros</button>
+                <button class="tab" type="button" onclick="mostrarTab('materiales', this)">Equipamiento</button>
+                <a href="groups.html">Ver todos los grupos</a>
+            </nav>
         </div>
-    </div>
-
-    <!-- CONTENIDO PRINCIPAL -->
-    <div>
-
-        <img class="grupo-banner" id="bannerGrupo" src="" alt="">
-
-        <div class="grupo-header">
-
-            <img class="grupo-header-icono" id="iconoGrupo" src="" alt="">
-
-            <div class="grupo-header-info">
-                <h1 id="nombreGrupo">Cargando...</h1>
-                <div class="grupo-header-meta" id="metaGrupo"></div>
-            </div>
-
-            <div id="accionMembresia"></div>
-
+    </aside>
+    <section class="group-main" aria-label="Página del grupo">
+        <div class="group-hero" id="groupHero">
+            <img id="bannerGrupo" alt="" hidden>
+            <h1 id="nombreGrupo">Cargando...</h1>
         </div>
-
-        <div class="tabs">
-            <button class="tab activo" onclick="mostrarTab('info', this)">Información</button>
-            <button class="tab" onclick="mostrarTab('anuncios', this)">Anuncios</button>
-            <button class="tab" onclick="mostrarTab('materiales', this)">Equipamiento</button>
-            <button class="tab" onclick="mostrarTab('miembros', this)">Miembros</button>
-            <button class="tab" disabled title="Próximamente">Foro del grupo</button>
+        <div class="group-actions" id="accionMembresia"></div>
+        <div id="tabAnuncios">
+            <div class="panel"><div id="listaAnuncios"><div class="panel-body">Cargando...</div></div></div>
         </div>
-
-        <!-- TAB: INFORMACIÓN -->
-        <div id="tabInfo">
-
+        <div id="tabInfo" hidden>
             <div class="panel">
                 <div class="panel-header">Descripción</div>
                 <div class="panel-body" id="descripcionGrupo">Cargando...</div>
             </div>
-
             <div class="panel">
                 <div class="panel-header">Reglamento</div>
-                <div class="panel-body" id="reglamentoGrupo">
-                    <p class="vacio">Cargando...</p>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- TAB: ANUNCIOS -->
-        <div id="tabAnuncios" style="display:none;">
-            <div class="panel">
-                <div class="panel-header">Anuncios del grupo</div>
-                <div id="listaAnuncios">
-                    <div class="panel-body"><p class="vacio">Cargando...</p></div>
-                </div>
+                <div class="panel-body" id="reglamentoGrupo">Cargando...</div>
             </div>
         </div>
-
-        <!-- TAB: EQUIPAMIENTO -->
-        <div id="tabMateriales" style="display:none;">
+        <div id="tabMateriales" hidden>
             <div class="panel">
                 <div class="panel-header">Equipamiento del grupo</div>
-                <div id="listaEquipamiento">
-                    <div class="panel-body"><p class="vacio">Cargando...</p></div>
-                </div>
+                <div id="listaEquipamiento"><div class="panel-body">Cargando...</div></div>
             </div>
         </div>
-
-        <!-- TAB: MIEMBROS -->
-        <div id="tabMiembros" style="display:none;">
+        <div id="tabMiembros" hidden>
             <div class="panel">
                 <div class="panel-header">Miembros del grupo</div>
-                <div id="listaMiembros">
-                    <div class="panel-body"><p class="vacio">Cargando...</p></div>
-                </div>
+                <div id="listaMiembros"><div class="panel-body">Cargando...</div></div>
             </div>
         </div>
-
-    </div>
-
-</div>
-
+    </section>
+</main>
 <script src="js/group.js"></script>
-
+<script src="js/portal-nav.js"></script>
 </body>
 </html>

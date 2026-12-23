@@ -17,39 +17,37 @@
 
 <link rel="stylesheet" href="css/dashboard.css">
 
+<link rel="stylesheet" href="css/portal-nav.css">
 </head>
 
 <body>
 
-<header class="navbar">
-
-    <div class="logo">Portal RER</div>
-
-    <nav>
-
-        <a href="dashboard.html" class="active">Inicio</a>
-        <a href="foro.html">Foro</a>
-        <a href="foro.html?tab=miembros">Miembros</a>
-        <a href="groups.html">Grupos</a>
-
-        <a
-            href="admin.html"
-            id="adminLink"
-            style="display:none;"
-        >
-            Solicitudes
-        </a>
-
-        <a href="noticias.html">Noticias</a>
-        <a href="perfil.html">Perfil</a>
-
+<header class="navbar portal-nav">
+    <nav aria-label="Navegación principal">
+        <a href="dashboard.html" class="active" aria-current="page">Inicio</a>
+        <a href="foro.html" >Foro</a>
+        <a href="foro.html?tab=miembros" >Miembros</a>
+        <details class="portal-menu ">
+            <summary>Grupos</summary>
+            <div class="portal-popover"><a href="groups.html">Explorar grupos</a></div>
+        </details>
+        <a href="noticias.html" >Noticias</a>
+        <a href="foro.html?vista=juego">Juego</a>
+        <a href="foro.html?vista=info">Información</a>
+        <a href="admin.html" id="adminLink" style="display:none">Solicitudes</a>
     </nav>
-
-    <div class="profile-mini">
-        <span id="nombreMini">Usuario</span>
-        <button id="logoutBtn" class="logout-mini-btn">Cerrar sesión</button>
+    <div class="portal-nav-actions">
+        <details class="portal-menu portal-account">
+            <summary><span class="portal-avatar" id="portalAvatar">?</span><span id="portalNombre">Invitado</span></summary>
+            <div class="portal-popover">
+                <a href="perfil.html">Mi perfil</a>
+                <button type="button" id="portalLogout">Cerrar sesión</button>
+            </div>
+        </details>
+        <a class="portal-search" href="foro.html?buscar=1" aria-label="Buscar en el foro">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> Buscar
+        </a>
     </div>
-
 </header>
 
 <div class="hero">
@@ -111,5 +109,6 @@
 
 <script src="js/dashboard.js"></script>
 
+<script src="js/portal-nav.js"></script>
 </body>
 </html>
