@@ -31,7 +31,7 @@ svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width:
 .menu a:hover { background: #383838; }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
 .card { display: flex; flex-direction: column; min-width: 0; }
-.card-banner { height: clamp(110px, 13vw, 165px); overflow: hidden; background: linear-gradient(135deg, #353535, #202020); border-radius: 2px 2px 0 0; }
+.card-banner { height: clamp(95px, 10vw, 130px); overflow: hidden; background: linear-gradient(135deg, #353535, #202020); border-radius: 2px 2px 0 0; }
 .card-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .card-head { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; padding: 10px; position: relative; align-items: start; }
 .card-icon { width: 48px; height: 48px; object-fit: contain; }
@@ -59,5 +59,5 @@ svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width:
     .layout { grid-template-columns: 1fr; }
     .layout main { grid-row: 1; }
     .cards { grid-template-columns: 1fr; }
-    .card-banner { height: 145px; }
+    .card-banner { height: 115px; }
 }
