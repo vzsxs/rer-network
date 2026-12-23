@@ -61,10 +61,23 @@ router.get("/", async (req, res) => {
         }
 
 
+        // La actividad de cada grupo se obtiene de sus noticias y anuncios.
+        const { data: anuncios, error: anunciosError } = await supabase
+            .from("group_announcements")
+            .select("group_id, created_at")
+            .order("created_at", { ascending: false });
+        const actividad = {};
+        if (!anunciosError) {
+            for (const anuncio of (anuncios || [])) {
+                if (!actividad[anuncio.group_id]) actividad[anuncio.group_id] = anuncio.created_at;
+            }
+        }
+
         const gruposConConteo = grupos.map(grupo => ({
             ...grupo,
             miembros: conteos[grupo.id] || 0,
-            miembrosRecientes: recientes[grupo.id] || []
+            miembrosRecientes: recientes[grupo.id] || [],
+            ...(!anunciosError ? { ultimaActividad: actividad[grupo.id] || null } : {})
         }));
 
 
