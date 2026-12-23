@@ -16,10 +16,10 @@ if (rolUsuario) rolUsuario.textContent = usuarioRol || "Sin rol";
 if (nombreMini) nombreMini.textContent = usuarioNombre || "Administrador";
 
 if (!token || !usuarioRol) {
-    window.location.href = "/login.html";
+    portalSesion.pedir();
 }
 
-if (usuarioRol.toLowerCase() !== "admin") {
+if (usuarioRol && usuarioRol.toLowerCase() !== "admin") {
     alert("No tienes permisos para acceder al panel.");
     window.location.href = "/dashboard.html";
 }

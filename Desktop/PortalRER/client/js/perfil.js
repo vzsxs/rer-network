@@ -31,7 +31,7 @@ async function cargarPerfil() {
 
     if (!idAVer) {
 
-        window.location.href = "/login.html";
+        portalSesion.pedir();
         return;
 
     }

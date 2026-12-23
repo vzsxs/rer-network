@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!usuarioID || !token) {
 
-        window.location.href = "/login.html";
+        portalSesion.pedir();
         return;
 
     }

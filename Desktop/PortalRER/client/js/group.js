@@ -182,7 +182,7 @@ async function cargarMiMembresia(grupo) {
     if (!token) {
 
         metaBox.innerHTML = `<span>👥 <strong>${textoMiembros}</strong></span>`;
-        accionBox.innerHTML = `<a href="login.html" class="btn-unirse">Iniciar sesión</a>`;
+        accionBox.innerHTML = `<a href="/index.html?auth=required&returnTo=${encodeURIComponent(location.pathname + location.search)}" class="btn-unirse">Iniciar sesión</a>`;
         return;
 
     }

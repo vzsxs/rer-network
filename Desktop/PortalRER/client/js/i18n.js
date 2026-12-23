@@ -27,6 +27,9 @@ const TRADUCCIONES = {
         index_btn_registro: "Registrarse",
 
         // ===== LOGIN =====
+        login_requerido_sesion: "Debes iniciar sesión para hacer eso.",
+        login_identificador: "Tu nombre o correo electrónico",
+        login_recordarme: "Mantener sesión iniciada",
         login_titulo: "Iniciar sesión",
         login_label_email: "Correo electrónico:",
         login_label_password: "Contraseña:",
@@ -93,6 +96,9 @@ const TRADUCCIONES = {
         index_btn_registro: "Sign Up",
 
         // ===== LOGIN =====
+        login_requerido_sesion: "You must be logged-in to do that.",
+        login_identificador: "Your name or email address",
+        login_recordarme: "Stay logged in",
         login_titulo: "Log in",
         login_label_email: "Email:",
         login_label_password: "Password:",
