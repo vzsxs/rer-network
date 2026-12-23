@@ -180,11 +180,14 @@ router.post("/login", limitarLogin, async (req, res) => {
 
         }
 
-        const { data: user, error } = await supabase
+        const identificador = String(email).trim();
+        const columna = identificador.includes("@") ? "email" : "nombre";
+        const { data: coincidencias, error } = await supabase
             .from("users")
             .select("*")
-            .eq("email", email)
-            .maybeSingle();
+            .eq(columna, identificador)
+            .limit(2);
+        const user = coincidencias && coincidencias.length === 1 ? coincidencias[0] : null;
 
         if (error) {
             return res.status(500).json({ error: error.message });
