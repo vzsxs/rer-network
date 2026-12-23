@@ -32,6 +32,9 @@ const ICONOS = {
 let grupos = [];
 let orden = "nombre";
 let estadoUsuario = null;
+const esAdmin = !!localStorage.getItem("token") &&
+    (localStorage.getItem("usuarioRol") || "").toLowerCase() === "admin";
+
 
 
 /* ==========================
@@ -238,20 +241,22 @@ function crearCard(g) {
 
             </div>
 
-            <div class="gear-wrap">
+            ${esAdmin ? `<div class="gear-wrap">
                 <button class="gear" type="button" aria-label="Opciones del grupo">${ICONOS.engranaje}▾</button>
                 <div class="menu">
+                    <a class="menu-editar" href="#">Editar nombre y descripción</a>
                     <a class="menu-ver">Ver grupo</a>
                     <a class="menu-copiar">Copiar enlace</a>
                 </div>
-            </div>
+            </div>` : ""}
 
         </div>
 
         <div class="card-desc">${esc(g.descripcion)}</div>
 
         <div class="card-foot">
-            <button class="join" type="button">${ICONOS.entrar}${esc(etiquetaBoton(g))}</button>
+            <div class="member-avatars" aria-label="Miembros recientes"></div>
+            ${esAdmin ? "" : `<button class="join" type="button">${ICONOS.entrar}${esc(etiquetaBoton(g))}</button>`}
         </div>
     `;
 
@@ -273,74 +278,112 @@ function crearCard(g) {
     const nombre = card.querySelector(".card-name");
     nombre.textContent = g.nombre;
     nombre.href = "group.html?slug=" + encodeURIComponent(g.slug);
-    card.querySelector(".menu-ver").href = nombre.href;
-    card.querySelector(".menu-copiar").href = "#";
+    if (esAdmin) {
+        card.querySelector(".menu-ver").href = nombre.href;
+        card.querySelector(".menu-copiar").href = "#";
+        card.querySelector(".menu-editar").addEventListener("click", e => {
+            e.preventDefault();
+            cerrarMenus();
+            editarGrupo(g);
+        });
+    }
+
+    const avatares = card.querySelector(".member-avatars");
+    for (const miembro of (g.miembrosRecientes || []).slice(0, 5)) {
+        const enlace = document.createElement("a");
+        enlace.href = "perfil.html?id=" + encodeURIComponent(miembro.id);
+        enlace.title = miembro.nombre || "Miembro";
+        const foto = document.createElement("img");
+        foto.alt = miembro.nombre || "Miembro";
+        foto.src = miembro.avatar_url || AVATAR_POR_DEFECTO;
+        foto.onerror = () => { foto.onerror = null; foto.src = AVATAR_POR_DEFECTO; };
+        enlace.appendChild(foto);
+        avatares.appendChild(enlace);
+    }
+    if (!avatares.children.length) avatares.textContent = "Sin miembros";
 
     const icono = card.querySelector(".card-icon");
     icono.src = g.icono || AVATAR_POR_DEFECTO;
     icono.onerror = () => { icono.src = AVATAR_POR_DEFECTO; };
 
-    // Menú del engranaje
-
-    const menu = card.querySelector(".menu");
-
-    card.querySelector(".gear").addEventListener("click", (e) => {
-
-        e.stopPropagation();
-
-        const estabaAbierto = menu.classList.contains("open");
-
-        cerrarMenus();
-
-        if (!estabaAbierto) menu.classList.add("open");
-
-    });
-
-
-
-    const copiar = card.querySelector(".menu-copiar");
-
-    copiar.addEventListener("click", (e) => {
-
-        e.preventDefault();
-        e.stopPropagation();
-
-        const url = new URL(
-            `group.html?slug=${encodeURIComponent(g.slug)}`,
-            window.location.href
-        ).href;
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-
-            navigator.clipboard.writeText(url).then(() => {
-
-                copiar.textContent = "¡Enlace copiado!";
-
-                setTimeout(() => {
-                    copiar.textContent = "Copiar enlace";
-                    cerrarMenus();
-                }, 1200);
-
-            }).catch(() => {
-                window.prompt("Copia este enlace:", url);
-            });
-
-        } else {
-
-            window.prompt("Copia este enlace:", url);
-
-        }
-
-    });
+    if (esAdmin) {
+        const menu = card.querySelector(".menu");
+        card.querySelector(".gear").addEventListener("click", e => {
+            e.stopPropagation();
+            const abierto = menu.classList.contains("open");
+            cerrarMenus();
+            if (!abierto) menu.classList.add("open");
+        });
+        const copiar = card.querySelector(".menu-copiar");
+        copiar.addEventListener("click", e => {
+            e.preventDefault();
+            e.stopPropagation();
+            const url = nombre.href;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => {
+                    copiar.textContent = "¡Enlace copiado!";
+                    setTimeout(() => { copiar.textContent = "Copiar enlace"; cerrarMenus(); }, 1200);
+                }).catch(() => window.prompt("Copia este enlace:", url));
+            } else window.prompt("Copia este enlace:", url);
+        });
+    }
 
     // Botón de unirse / entrar
 
-    card.querySelector(".join").addEventListener("click", () => irAlGrupo(g.slug));
+    card.querySelector(".join")?.addEventListener("click", () => irAlGrupo(g.slug));
 
     return card;
 
 }
 
+
+function editarGrupo(grupo) {
+    const dialogo = document.createElement("dialog");
+    dialogo.className = "edit-group-dialog";
+    dialogo.innerHTML = `
+        <form>
+            <h2>Editar grupo</h2>
+            <label>Nombre <input name="nombre" required maxlength="100"></label>
+            <label>Descripción <textarea name="descripcion" maxlength="2000" rows="5"></textarea></label>
+            <p class="edit-error" role="alert"></p>
+            <div class="edit-actions">
+                <button type="button" class="edit-cancel">Cancelar</button>
+                <button type="submit">Guardar</button>
+            </div>
+        </form>`;
+    const form = dialogo.querySelector("form");
+    form.elements.nombre.value = grupo.nombre;
+    form.elements.descripcion.value = grupo.descripcion || "";
+    dialogo.querySelector(".edit-cancel").addEventListener("click", () => dialogo.close());
+    dialogo.addEventListener("close", () => dialogo.remove(), { once: true });
+    form.addEventListener("submit", async e => {
+        e.preventDefault();
+        const guardar = form.querySelector("[type=submit]");
+        if (guardar.disabled) return;
+        guardar.disabled = true;
+        const error = dialogo.querySelector(".edit-error");
+        error.textContent = "";
+        try {
+            const respuesta = await fetch("/api/admin/groups/" + encodeURIComponent(grupo.id) + "/details", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json", Authorization: "Bearer " + localStorage.getItem("token") },
+                body: JSON.stringify({ nombre: form.elements.nombre.value, descripcion: form.elements.descripcion.value })
+            });
+            const datos = await respuesta.json();
+            if (!respuesta.ok) throw new Error(datos.error || "No se pudo guardar.");
+            Object.assign(grupo, datos);
+            dialogo.close();
+            renderSidebar();
+            renderCards();
+        } catch (err) {
+            error.textContent = err.message || "No se pudo guardar.";
+        } finally {
+            guardar.disabled = false;
+        }
+    });
+    document.body.appendChild(dialogo);
+    dialogo.showModal();
+}
 
 function renderCards() {
 
