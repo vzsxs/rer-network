@@ -407,4 +407,21 @@ router.put("/groups/:groupId/reglamento", async (req, res) => {
 });
 
 
+// Editar los datos visibles de un grupo. El slug permanece estable.
+router.put("/groups/:groupId/details", async (req, res) => {
+    const nombre = typeof req.body?.nombre === "string" ? req.body.nombre.trim() : "";
+    const descripcion = typeof req.body?.descripcion === "string" ? req.body.descripcion.trim() : null;
+    if (!nombre || nombre.length > 100 || descripcion === null || descripcion.length > 2000) {
+        return res.status(400).json({ error: "Revisa el nombre y la descripción." });
+    }
+    const { data, error } = await supabase.from("groups")
+        .update({ nombre, descripcion })
+        .eq("id", req.params.groupId)
+        .select("id, nombre, descripcion")
+        .maybeSingle();
+    if (error) return res.status(500).json({ error: "No se pudo actualizar el grupo." });
+    if (!data) return res.status(404).json({ error: "Grupo no encontrado." });
+    res.json(data);
+});
+
 module.exports = router;

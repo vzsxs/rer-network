@@ -36,7 +36,8 @@ router.get("/", async (req, res) => {
 
         const { data: miembros, error: miembrosError } = await supabase
             .from("group_members")
-            .select("group_id");
+            .select("group_id, created_at, users(id, nombre, avatar_url)")
+            .order("created_at", { ascending: false });
 
 
         if (miembrosError) {
@@ -49,15 +50,21 @@ router.get("/", async (req, res) => {
 
 
         const conteos = {};
+        const recientes = {};
 
         for (const m of miembros) {
             conteos[m.group_id] = (conteos[m.group_id] || 0) + 1;
+            if (m.users) {
+                const lista = recientes[m.group_id] || (recientes[m.group_id] = []);
+                if (lista.length < 5) lista.push(m.users);
+            }
         }
 
 
         const gruposConConteo = grupos.map(grupo => ({
             ...grupo,
-            miembros: conteos[grupo.id] || 0
+            miembros: conteos[grupo.id] || 0,
+            miembrosRecientes: recientes[grupo.id] || []
         }));
 
 
@@ -112,7 +119,6 @@ router.get("/:slug/members", async (req, res) => {
                 users(
                     id,
                     nombre,
-                    email,
                     avatar_url
                 )
             `)
