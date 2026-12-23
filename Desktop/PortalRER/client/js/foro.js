@@ -880,3 +880,11 @@ if (new URLSearchParams(window.location.search).get("tab") === "miembros") {
     mostrar("miembros");
 
 }
+
+if (new URLSearchParams(window.location.search).get("buscar") === "1") {
+    abrirBusqueda();
+}
+
+const vistaSolicitada = new URLSearchParams(window.location.search).get("vista");
+if (vistaSolicitada === "juego") mostrarJuego();
+if (vistaSolicitada === "info") irAInformacion();

@@ -35,10 +35,10 @@ function formatearFecha(fechaISO) {
 
 function mostrarTab(tab, el){
 
-    document.getElementById("tabInfo").style.display = tab === "info" ? "block" : "none";
-    document.getElementById("tabAnuncios").style.display = tab === "anuncios" ? "block" : "none";
-    document.getElementById("tabMateriales").style.display = tab === "materiales" ? "block" : "none";
-    document.getElementById("tabMiembros").style.display = tab === "miembros" ? "block" : "none";
+    const secciones = { info: "tabInfo", anuncios: "tabAnuncios", materiales: "tabMateriales", miembros: "tabMiembros" };
+    Object.entries(secciones).forEach(([nombre, id]) => {
+        document.getElementById(id).hidden = nombre !== tab;
+    });
 
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("activo"));
     el.classList.add("activo");
@@ -53,6 +53,7 @@ function mostrarTab(tab, el){
 async function cargarListaGrupos() {
 
     const cont = document.getElementById("listaGrupos");
+    if (!cont) return;
 
     try {
 
@@ -115,10 +116,24 @@ async function cargarGrupo() {
 
         grupoActual = grupo;
 
-        document.getElementById("bannerGrupo").src = grupo.banner || "";
-        document.getElementById("iconoGrupo").src = grupo.icono || AVATAR_POR_DEFECTO;
+        const banner = document.getElementById("bannerGrupo");
+        const hero = document.getElementById("groupHero");
+        if (grupo.banner) {
+            banner.onload = () => {
+                banner.hidden = false;
+                hero.classList.add("has-banner");
+            };
+            banner.onerror = () => {
+                banner.hidden = true;
+                hero.classList.remove("has-banner");
+            };
+            banner.src = grupo.banner;
+        }
+        const icono = document.getElementById("iconoGrupo");
+        icono.onerror = () => { icono.onerror = null; icono.src = AVATAR_POR_DEFECTO; };
+        icono.src = grupo.icono || AVATAR_POR_DEFECTO;
+        document.getElementById("nombreLateral").textContent = grupo.nombre;
         document.getElementById("nombreGrupo").textContent = grupo.nombre;
-        document.getElementById("breadcrumbGrupo").textContent = grupo.nombre;
         document.title = `${grupo.nombre} - Portal RER`;
 
         document.getElementById("descripcionGrupo").textContent =
@@ -200,7 +215,7 @@ async function cargarMiMembresia(grupo) {
         } else {
 
             metaBox.innerHTML = `<span>👥 <strong>${textoMiembros}</strong></span>`;
-            accionBox.innerHTML = `<button class="btn-unirse" onclick="solicitarIngreso()">Solicitar ingreso</button>`;
+            accionBox.innerHTML = `<button class="btn-unirse" onclick="solicitarIngreso()">Unirse al grupo</button>`;
 
         }
 
@@ -240,9 +255,9 @@ async function solicitarIngreso() {
 
         const datos = await respuesta.json();
 
-        if (datos.error) {
+        if (!respuesta.ok || datos.error) {
 
-            alert(datos.error);
+            alert(datos.error || "No se pudo enviar la solicitud.");
             return;
 
         }
