@@ -121,7 +121,8 @@ function etiquetaBoton(g) {
 
 function crearItemLateral(g, metaTexto, conCategoria) {
 
-    const item = document.createElement("div");
+    const item = document.createElement("a");
+    item.href = "group.html?slug=" + encodeURIComponent(g.slug);
     item.className = "rec-item";
 
     item.innerHTML = `
@@ -137,7 +138,6 @@ function crearItemLateral(g, metaTexto, conCategoria) {
     icono.src = g.icono || AVATAR_POR_DEFECTO;
     icono.onerror = () => { icono.src = AVATAR_POR_DEFECTO; };
 
-    item.addEventListener("click", () => irAlGrupo(g.slug));
 
     return item;
 
@@ -223,7 +223,7 @@ function crearCard(g) {
             <div>
 
                 <div class="card-title">
-                    <span>${esc(g.nombre)}</span>
+                    <a class="card-name"></a>
                     ${g.reciente ? `<span class="dot" title="Tiene un anuncio reciente"></span>` : ""}
                 </div>
 
@@ -239,7 +239,7 @@ function crearCard(g) {
             </div>
 
             <div class="gear-wrap">
-                <button class="gear" type="button">${ICONOS.engranaje}▾</button>
+                <button class="gear" type="button" aria-label="Opciones del grupo">${ICONOS.engranaje}▾</button>
                 <div class="menu">
                     <a class="menu-ver">Ver grupo</a>
                     <a class="menu-copiar">Copiar enlace</a>
@@ -270,6 +270,12 @@ function crearCard(g) {
 
     }
 
+    const nombre = card.querySelector(".card-name");
+    nombre.textContent = g.nombre;
+    nombre.href = "group.html?slug=" + encodeURIComponent(g.slug);
+    card.querySelector(".menu-ver").href = nombre.href;
+    card.querySelector(".menu-copiar").href = "#";
+
     const icono = card.querySelector(".card-icon");
     icono.src = g.icono || AVATAR_POR_DEFECTO;
     icono.onerror = () => { icono.src = AVATAR_POR_DEFECTO; };
@@ -290,12 +296,13 @@ function crearCard(g) {
 
     });
 
-    card.querySelector(".menu-ver").addEventListener("click", () => irAlGrupo(g.slug));
+
 
     const copiar = card.querySelector(".menu-copiar");
 
     copiar.addEventListener("click", (e) => {
 
+        e.preventDefault();
         e.stopPropagation();
 
         const url = new URL(
