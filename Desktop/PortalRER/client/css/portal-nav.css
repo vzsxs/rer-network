@@ -153,3 +153,52 @@
 @media (max-width: 760px) {
     .portal-nav > nav { flex: 1 1 calc(100% - 38px); }
 }
+
+/* Cabecera compartida con el logo sobre la navegación */
+.navbar.portal-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 40px auto;
+    align-items: stretch;
+    gap: 0 10px;
+    min-height: 78px;
+    padding: 0 max(16px, calc((100% - 1100px) / 2));
+    background: linear-gradient(to bottom, #191919 0 40px, #1c1c1c 40px 100%);
+}
+.portal-nav > .portal-brand {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: start;
+    align-self: center;
+    min-height: 0;
+    width: 36px;
+    height: 36px;
+}
+.portal-nav > nav {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    min-width: 0;
+}
+.portal-nav > .portal-nav-actions {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+    align-self: stretch;
+}
+.portal-nav .guest-auth a {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    color: #ccc;
+    text-decoration: none;
+}
+.portal-nav .guest-auth a.current { background: #292929; color: #fff; }
+.portal-nav .idioma-switch { display: flex; align-items: center; margin: 0; }
+@media (max-width: 850px) {
+    .navbar.portal-nav { grid-template-columns: minmax(0, 1fr); }
+    .portal-nav > .portal-nav-actions { grid-column: 1; grid-row: 3; justify-self: start; }
+    .portal-nav > nav > a, .portal-nav .portal-menu > summary { padding: 0 9px; }
+}
