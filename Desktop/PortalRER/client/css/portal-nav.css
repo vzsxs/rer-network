@@ -128,3 +128,28 @@
     .portal-nav > nav > a, .portal-nav .portal-menu > summary { padding: 0 9px; }
     .portal-nav-actions, .portal-nav .nav-derecha { margin-left: 0; min-height: 36px; }
 }
+
+/* Logo y alineación de la navegación */
+.portal-nav > .portal-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38px;
+    min-height: 37px;
+    text-decoration: none;
+}
+.portal-brand img {
+    display: block;
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+.portal-nav > nav > #adminLink {
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    line-height: normal;
+}
+@media (max-width: 760px) {
+    .portal-nav > nav { flex: 1 1 calc(100% - 38px); }
+}
