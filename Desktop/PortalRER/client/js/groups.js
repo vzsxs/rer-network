@@ -289,18 +289,16 @@ function crearCard(g) {
     }
 
     const avatares = card.querySelector(".member-avatars");
-    for (const miembro of (g.miembrosRecientes || []).slice(0, 5)) {
-        const enlace = document.createElement("a");
-        enlace.href = "perfil.html?id=" + encodeURIComponent(miembro.id);
-        enlace.title = miembro.nombre || "Miembro";
-        const foto = document.createElement("img");
-        foto.alt = miembro.nombre || "Miembro";
-        foto.src = miembro.avatar_url || AVATAR_POR_DEFECTO;
-        foto.onerror = () => { foto.onerror = null; foto.src = AVATAR_POR_DEFECTO; };
-        enlace.appendChild(foto);
-        avatares.appendChild(enlace);
+    mostrarAvatares(avatares, g.miembrosRecientes);
+    // La API anterior expone los miembros en una ruta independiente.
+    if (!Array.isArray(g.miembrosRecientes)) {
+        fetch("/api/groups/" + encodeURIComponent(g.slug) + "/members", { cache: "no-store" })
+            .then(r => r.ok ? r.json() : null)
+            .then(datos => {
+                if (Array.isArray(datos)) mostrarAvatares(avatares, datos.map(m => m.users).filter(Boolean));
+            })
+            .catch(() => {});
     }
-    if (!avatares.children.length) avatares.textContent = "Sin miembros";
 
     const icono = card.querySelector(".card-icon");
     icono.src = g.icono || AVATAR_POR_DEFECTO;
@@ -336,6 +334,22 @@ function crearCard(g) {
 
 }
 
+
+function mostrarAvatares(contenedor, miembros) {
+    contenedor.replaceChildren();
+    for (const miembro of (miembros || []).slice(0, 5)) {
+        const enlace = document.createElement("a");
+        enlace.href = "perfil.html?id=" + encodeURIComponent(miembro.id);
+        enlace.title = miembro.nombre || "Miembro";
+        const foto = document.createElement("img");
+        foto.alt = miembro.nombre || "Miembro";
+        foto.src = miembro.avatar_url || AVATAR_POR_DEFECTO;
+        foto.onerror = () => { foto.onerror = null; foto.src = AVATAR_POR_DEFECTO; };
+        enlace.appendChild(foto);
+        contenedor.appendChild(enlace);
+    }
+    if (!contenedor.children.length) contenedor.textContent = "Sin miembros";
+}
 
 function editarGrupo(grupo) {
     const dialogo = document.createElement("dialog");
