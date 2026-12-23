@@ -227,7 +227,6 @@ function crearCard(g) {
 
                 <div class="card-title">
                     <a class="card-name"></a>
-                    ${g.reciente ? `<span class="dot" title="Tiene un anuncio reciente"></span>` : ""}
                 </div>
 
                 <div class="card-sub">${ICONOS.globo}Grupo público</div>
@@ -256,7 +255,7 @@ function crearCard(g) {
 
         <div class="card-foot">
             <div class="member-avatars" aria-label="Miembros recientes"></div>
-            ${esAdmin ? "" : `<button class="join" type="button">${ICONOS.entrar}${esc(etiquetaBoton(g))}</button>`}
+            <button class="join" type="button">${ICONOS.entrar}${esc(etiquetaBoton(g))}</button>
         </div>
     `;
 
@@ -278,6 +277,17 @@ function crearCard(g) {
     const nombre = card.querySelector(".card-name");
     nombre.textContent = g.nombre;
     nombre.href = "group.html?slug=" + encodeURIComponent(g.slug);
+    const titulo = card.querySelector(".card-title");
+    if (Object.prototype.hasOwnProperty.call(g, "ultimaActividad")) {
+        mostrarActividad(titulo, g.slug, g.ultimaActividad);
+    } else {
+        fetch("/api/groups/" + encodeURIComponent(g.slug) + "/announcements", { cache: "no-store" })
+            .then(r => r.ok ? r.json() : null)
+            .then(anuncios => {
+                if (Array.isArray(anuncios)) mostrarActividad(titulo, g.slug, anuncios[0]?.created_at);
+            }).catch(() => {});
+    }
+
     if (esAdmin) {
         card.querySelector(".menu-ver").href = nombre.href;
         card.querySelector(".menu-copiar").href = "#";
@@ -334,6 +344,22 @@ function crearCard(g) {
 
 }
 
+
+function mostrarActividad(titulo, slug, fecha) {
+    if (!fecha) return;
+    const instante = Date.parse(fecha);
+    let leido = 0;
+    try {
+        leido = Number(localStorage.getItem("portalGrupoLeido:" + (localStorage.getItem("usuarioID") || "invitado") + ":" + slug)) || 0;
+    } catch {}
+    const ahora = Date.now();
+    if (!Number.isFinite(instante) || instante > ahora || ahora - instante > 7 * 24 * 60 * 60 * 1000 || instante <= leido) return;
+    const punto = document.createElement("span");
+    punto.className = "dot";
+    punto.title = "Noticias recientes sin leer";
+    punto.setAttribute("aria-label", punto.title);
+    titulo.appendChild(punto);
+}
 
 function mostrarAvatares(contenedor, miembros) {
     contenedor.replaceChildren();

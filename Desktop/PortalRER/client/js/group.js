@@ -332,6 +332,13 @@ async function cargarAnuncios() {
 
         }
 
+        const ultima = Math.max(...anuncios.map(a => Date.parse(a.created_at)).filter(Number.isFinite));
+        if (Number.isFinite(ultima)) {
+            try {
+                const clave = "portalGrupoLeido:" + (localStorage.getItem("usuarioID") || "invitado") + ":" + slug;
+                localStorage.setItem(clave, String(ultima));
+            } catch {}
+        }
         cont.innerHTML = "";
 
         anuncios.forEach(a => {
