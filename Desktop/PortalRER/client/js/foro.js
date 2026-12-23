@@ -888,3 +888,17 @@ if (new URLSearchParams(window.location.search).get("buscar") === "1") {
 const vistaSolicitada = new URLSearchParams(window.location.search).get("vista");
 if (vistaSolicitada === "juego") mostrarJuego();
 if (vistaSolicitada === "info") irAInformacion();
+
+// Insertar emoticonos en el punto de escritura del chat.
+document.querySelectorAll("[data-emoji]").forEach(boton => {
+    boton.addEventListener("click", () => {
+        const emoji = boton.dataset.emoji;
+        const inicio = mensajeInput.selectionStart;
+        const fin = mensajeInput.selectionEnd;
+        if (mensajeInput.value.length - (fin - inicio) + emoji.length > mensajeInput.maxLength) return;
+        mensajeInput.setRangeText(emoji, inicio, fin, "end");
+        mensajeInput.dispatchEvent(new Event("input", { bubbles: true }));
+        boton.closest("details").open = false;
+        mensajeInput.focus();
+    });
+});
