@@ -1,99 +1,68 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Portal RER</title>
-
+    <title>Iniciar sesión - Portal RER</title>
     <link rel="icon" href="/favicon.ico">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="css/inicio.css">
-    <link rel="stylesheet" href="css/idioma-switch.css">
-
+    <link rel="stylesheet" href="css/login-page.css">
+    <script src="js/session.js"></script>
 </head>
-
 <body>
-
-<header class="navbar">
-
-    <div class="logo"><img src="images/favicon.png" alt="" width="30" height="30" style="object-fit:contain;vertical-align:middle"> Portal RER</div>
-
-    <div class="idioma-switch">
-        <button id="idiomaEs" class="idioma-btn" onclick="cambiarIdioma('es')">ES</button>
-        <button id="idiomaEn" class="idioma-btn" onclick="cambiarIdioma('en')">EN</button>
-    </div>
-
-    <div class="nav-auth">
-        <a href="index.html" class="active" data-i18n="index_btn_login">Iniciar Sesión</a>
-        <a href="register.html" data-i18n="index_btn_registro">Registrarse</a>
-    </div>
-
-</header>
-
-<p class="disclaimer" data-i18n="disclaimer_ww2">
-    ⚠️ No apoyamos ni glorificamos ninguno de los acontecimientos sucedidos en la WW2.
-</p>
-
-<div class="breadcrumb"><strong data-i18n="nav_inicio">Inicio</strong> ›</div>
-
-<h1 class="titulo-pagina" data-i18n="login_titulo">Iniciar sesión</h1>
-
-<div class="form-wrapper">
-
-    <form id="loginForm" class="form-card">
-
-        <div class="form-row">
-            <div class="form-label">
-                <label for="email" data-i18n="login_label_email">Correo electrónico:</label>
-                <span class="requerido" data-i18n="login_requerido">Obligatorio</span>
-            </div>
-            <div class="form-input">
-                <input type="email" id="email" required autocomplete="email">
-            </div>
+<header class="guest-navbar">
+    <div class="guest-nav-inner">
+        <a class="guest-brand" href="index.html" aria-label="Portal RER"><img src="images/favicon.png" alt=""></a>
+        <nav aria-label="Navegación principal">
+            <a href="dashboard.html" data-requires-session data-i18n="nav_inicio">Inicio</a>
+            <a href="foro.html" data-requires-session data-i18n="nav_foro">Foro</a>
+            <a href="noticias.html" data-requires-session data-i18n="nav_noticias">Noticias</a>
+        </nav>
+        <div class="guest-auth">
+            <a class="current" href="index.html" data-i18n="login_titulo">Iniciar sesión</a>
+            <a href="register.html" data-i18n="index_btn_registro">Registrarse</a>
         </div>
-
-        <div class="form-row">
-            <div class="form-label">
-                <label for="password" data-i18n="login_label_password">Contraseña:</label>
-                <span class="requerido" data-i18n="login_requerido">Obligatorio</span>
+    </div>
+</header>
+<main class="login-page">
+    <div class="breadcrumb"><a href="dashboard.html" data-requires-session data-i18n="nav_inicio">Inicio</a> ›</div>
+    <h1 data-i18n="login_titulo">Iniciar sesión</h1>
+    <div id="authRequired" class="login-alert" role="alert" hidden>
+        <span class="alert-icon" aria-hidden="true">×</span>
+        <span data-i18n="login_requerido_sesion">Debes iniciar sesión para hacer eso.</span>
+    </div>
+    <form id="loginForm" class="login-card">
+        <div class="login-fields">
+            <div class="login-row">
+                <label for="email" data-i18n="login_identificador">Tu nombre o correo electrónico</label>
+                <div class="field-control"><input type="text" id="email" required autocomplete="username"></div>
             </div>
-            <div class="form-input">
-                <div class="password-wrap">
-                    <input type="password" id="password" required autocomplete="current-password">
-                    <button type="button" id="togglePassword" class="btn-mostrar" data-i18n="inicio_mostrar">Mostrar</button>
+            <div class="login-row">
+                <label for="password" data-i18n="login_label_password">Contraseña</label>
+                <div class="field-control">
+                    <div class="password-wrap">
+                        <input type="password" id="password" required autocomplete="current-password">
+                        <button type="button" id="togglePassword" aria-controls="password" aria-pressed="false" data-i18n="inicio_mostrar">Mostrar</button>
+                    </div>
+                    <label class="remember"><input type="checkbox" id="remember" checked> <span data-i18n="login_recordarme">Mantener sesión iniciada</span></label>
                 </div>
             </div>
         </div>
-
-        <div class="form-row form-row-final">
-            <div class="form-label"></div>
-            <div class="form-input">
-                <button type="submit" class="btn-registrar" data-i18n="login_btn">Entrar</button>
-                <p id="mensaje"></p>
-            </div>
+        <div class="login-footer">
+            <button type="submit" class="login-submit" data-i18n="login_btn">Entrar</button>
+            <p id="mensaje" role="status" aria-live="polite"></p>
         </div>
-
     </form>
-
-    <div class="registro-aparte">
+    <div class="register-prompt">
         <span data-i18n="inicio_sin_cuenta">¿No tienes una cuenta?</span>
-        <a href="register.html" class="btn-secundario" data-i18n="inicio_registrate_ahora">Registrarse ahora</a>
+        <a href="register.html" data-i18n="inicio_registrate_ahora">Registrarse ahora</a>
     </div>
-
-</div>
-
+    <div class="language-switch" aria-label="Idioma">
+        <button type="button" onclick="cambiarIdioma('es')">ES</button>
+        <button type="button" onclick="cambiarIdioma('en')">EN</button>
+    </div>
+    <p class="disclaimer" data-i18n="disclaimer_ww2">No apoyamos ni glorificamos ninguno de los acontecimientos sucedidos en la WW2.</p>
+</main>
 <script src="js/i18n.js"></script>
 <script src="js/auth.js"></script>
-<script src="js/inicio.js"></script>
-
 </body>
-
 </html>
