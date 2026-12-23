@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (usuarioRol && usuarioRol.toLowerCase() === "admin") {
 
-            adminLink.style.display = "inline-block";
+            adminLink.style.display = "flex";
 
         } else {
 
