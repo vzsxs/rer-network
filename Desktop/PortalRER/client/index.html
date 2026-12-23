@@ -6,21 +6,24 @@
     <title>Iniciar sesión - Portal RER</title>
     <link rel="icon" href="/favicon.ico">
     <link rel="stylesheet" href="css/login-page.css">
+    <link rel="stylesheet" href="css/portal-nav.css?v=4">
     <script src="js/session.js"></script>
 </head>
 <body>
-<header class="guest-navbar">
-    <div class="guest-nav-inner">
-        <a class="guest-brand" href="index.html" aria-label="Portal RER"><img src="images/favicon.png" alt=""></a>
-        <nav aria-label="Navegación principal">
-            <a href="dashboard.html" data-requires-session data-i18n="nav_inicio">Inicio</a>
-            <a href="foro.html" data-requires-session data-i18n="nav_foro">Foro</a>
-            <a href="noticias.html" data-requires-session data-i18n="nav_noticias">Noticias</a>
-        </nav>
-        <div class="guest-auth">
-            <a class="current" href="index.html" data-i18n="login_titulo">Iniciar sesión</a>
-            <a href="register.html" data-i18n="index_btn_registro">Registrarse</a>
-        </div>
+<header class="navbar portal-nav">
+    <a class="portal-brand" href="index.html" aria-label="Portal RER, inicio"><img src="images/favicon.png" alt=""></a>
+    <nav aria-label="Navegación principal">
+        <a href="dashboard.html" data-requires-session data-i18n="nav_inicio">Inicio</a>
+        <a href="foro.html" data-requires-session data-i18n="nav_foro">Foro</a>
+        <a href="foro.html?tab=miembros" data-requires-session>Miembros</a>
+        <a href="groups.html" data-requires-session>Grupos</a>
+        <a href="noticias.html" data-requires-session data-i18n="nav_noticias">Noticias</a>
+        <a href="foro.html?vista=juego" data-requires-session>Juego</a>
+        <a href="foro.html?vista=info" data-requires-session>Información</a>
+    </nav>
+    <div class="portal-nav-actions guest-auth">
+        <a href="index.html" class="current" data-i18n="login_titulo">Iniciar sesión</a>
+        <a href="register.html" data-i18n="index_btn_registro">Registrarse</a>
     </div>
 </header>
 <main class="login-page">

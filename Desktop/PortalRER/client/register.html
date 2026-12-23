@@ -21,15 +21,29 @@
     <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
 
 <script src="js/session.js"></script>
+<link rel="stylesheet" href="css/portal-nav.css?v=4">
 </head>
 
 <body>
 
-<header class="navbar">
-    <div class="logo"><img src="images/favicon.png" alt="" width="30" height="30" style="object-fit:contain;vertical-align:middle"> Portal RER</div>
-    <div class="idioma-switch" style="margin-left:auto; margin-right:0;">
-        <button id="idiomaEs" class="idioma-btn" onclick="cambiarIdioma('es')">ES</button>
-        <button id="idiomaEn" class="idioma-btn" onclick="cambiarIdioma('en')">EN</button>
+<header class="navbar portal-nav">
+    <a class="portal-brand" href="index.html" aria-label="Portal RER, inicio"><img src="images/favicon.png" alt=""></a>
+    <nav aria-label="Navegación principal">
+        <a href="dashboard.html" data-requires-session data-i18n="nav_inicio">Inicio</a>
+        <a href="foro.html" data-requires-session data-i18n="nav_foro">Foro</a>
+        <a href="foro.html?tab=miembros" data-requires-session>Miembros</a>
+        <a href="groups.html" data-requires-session>Grupos</a>
+        <a href="noticias.html" data-requires-session data-i18n="nav_noticias">Noticias</a>
+        <a href="foro.html?vista=juego" data-requires-session>Juego</a>
+        <a href="foro.html?vista=info" data-requires-session>Información</a>
+    </nav>
+    <div class="portal-nav-actions guest-auth">
+        <a href="index.html" data-i18n="login_titulo">Iniciar sesión</a>
+        <a href="register.html" class="current" data-i18n="index_btn_registro">Registrarse</a>
+        <div class="idioma-switch">
+            <button id="idiomaEs" class="idioma-btn" onclick="cambiarIdioma('es')">ES</button>
+            <button id="idiomaEn" class="idioma-btn" onclick="cambiarIdioma('en')">EN</button>
+        </div>
     </div>
 </header>
 
